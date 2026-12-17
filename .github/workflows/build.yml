@@ -1,0 +1,27 @@
+name: Build native binary
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;25.2.9519653"
+      - name: Build
+        run: |
+          NDK="$ANDROID_SDK_ROOT/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$NDK/aarch64-linux-android26-clang" -O2 -pie -pthread -Wall -Wextra -o libuar419.so src/uar419.c
+          "$NDK/llvm-strip" --strip-all libuar419.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libuar419-arm64
+          path: libuar419.so

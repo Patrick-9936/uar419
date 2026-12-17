@@ -1,5 +1,9 @@
 # CVE-2026-143204-kernel4.19
 
+[![Build](https://github.com/muling0721/CVE-2026-143204-kernel4.19/actions/workflows/build.yml/badge.svg)](https://github.com/muling0721/CVE-2026-143204-kernel4.19/actions/workflows/build.yml)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 CVE-2026-143204（TCP request-child / out-of-order queue UAF）在 **Linux 4.19 arm64** 上的移植与利用实现。
 
 ## 目标设备
@@ -26,7 +30,7 @@ CVE-2026-143204（TCP request-child / out-of-order queue UAF）在 **Linux 4.19 
 | 版本 | 状态 | 说明 |
 | --- | --- | --- |
 | v4.13 (`versionCode 36`) | 已在严格 enforcing 下验证成功 | `SELINUX permissive=1 after stage 0` → root `stale purge done uid=0` → `RESULT root` → `id` 返回 `uid=0(root) context=u:r:kernel:s0`，无重启 |
-| v4.14 (`versionCode 37`) | 已构建，待更多真机统计 | 仅把目标 slab 释放顺序改为逆序 drain，其余同 v4.13；APK 见 `prebuilt/` |
+| v4.14 (`versionCode 37`) | 已构建，待更多真机统计 | 仅把目标 slab 释放顺序改为逆序 drain，其余同 v4.13；APK 见 Releases |
 
 已知约束：
 
@@ -37,8 +41,10 @@ CVE-2026-143204（TCP request-child / out-of-order queue UAF）在 **Linux 4.19 
 ## 文件
 
 - `src/uar419.c`：v4.14 完整 native 源码（含打包/TLV 逻辑与利用主流程）
-- `prebuilt/UAR419-Shizuku-v4.13-dyn.apk`：已通过严格模式真机验证的 APK
-- `prebuilt/UAR419-Shizuku-v4.14-dyn.apk`：最新逆序释放优化版 APK
+
+## 下载
+
+APK 见 GitHub Releases。
 
 ## 构建
 
@@ -61,6 +67,10 @@ APK 仅作为 Shizuku shell 的 native 载体，将 `libuar419.so` 放入 `lib/a
 - 成功：`LEAK OK` → `SELINUX permissive=1 after stage 0` → `RESULT root uid=0 euid=0` → `id` 输出 `uid=0(root)`
 - 普通失败（未重启）：出现 `FAIL reason=...` 或 `[!] 执行失败`，进程 rc=1 / 其他退出码
 - 异常重启：日志突然截断，之后出现 `[Shizuku] binder 已连接`，本轮日志被保存为“上次运行日志（重启/崩溃前保存）”
+
+## 许可证
+
+MIT License，详见 [LICENSE](LICENSE)。
 
 ## 声明
 
