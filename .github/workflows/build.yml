@@ -13,12 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
-      - name: Install NDK
-        run: sdkmanager "ndk;25.2.9519653"
+      - name: Install Android NDK r25c
+        run: |
+          curl -fL -o "$RUNNER_TEMP/ndk.zip" https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
+          unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
+          echo "NDK_DIR=$RUNNER_TEMP/android-ndk-r25c" >> "$GITHUB_ENV"
       - name: Build
         run: |
-          NDK="$ANDROID_SDK_ROOT/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          NDK="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
           "$NDK/aarch64-linux-android26-clang" -O2 -pie -pthread -Wall -Wextra -o libuar419.so src/uar419.c
           "$NDK/llvm-strip" --strip-all libuar419.so
       - uses: actions/upload-artifact@v4
