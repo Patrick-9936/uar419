@@ -3517,16 +3517,19 @@ static int full_isolate_fds_to_keeper(void)
 		(void)signal(SIGTERM, SIG_IGN);
 		(void)signal(SIGALRM, SIG_IGN);
 		(void)signal(SIGPIPE, SIG_IGN);
-		(void)close(0);
-		(void)close(1);
-		(void)close(2);
+		(void)syscall(SYS_close, 0);
+		(void)syscall(SYS_close, 1);
+		(void)syscall(SYS_close, 2);
 		for (;;)
 			(void)pause();
 	}
 	/* The keeper holds a reference to every file description; closing the
 	 * parent copies only frees fd numbers and cannot run socket teardown. */
+	/* Bionic fdsan on Android 13 aborts on close() of descriptors whose
+	 * owner tag is foreign/corrupt; raw syscall only drops this process's
+	 * fd-table slots, the keeper child still owns every file description. */
 	for (fd = 3; fd < 65536; fd++)
-		(void)close(fd);
+		(void)syscall(SYS_close, fd);
 	return 0;
 }
 
