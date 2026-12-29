@@ -4561,7 +4561,8 @@ int main(void)
 
 		if (full_run_exploit_stage(&exploit_stages[stage_index],
 					   stage_index, false, false,
-					   FULL_LEAK_MAX_STAGES,
+					   FULL_LEAK_MAX_STAGES +
+					   FULL_FINAL_MAX_STAGES,
 					   &config, filter,
 					   final_old_cpu, final_morph_cpu,
 					   final_v_cpu, final_q_cpu,
