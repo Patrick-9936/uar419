@@ -3861,6 +3861,15 @@ static bool full_run_exploit_stage(struct full_exploit_stage *stage,
 				   stage_index, uid, euid);
 	}
 	full_log_slabinfo("post_miss");
+	if (!selinux_mode) {
+		/* Keep the corrupted sockets alive in a keeper child, drop our
+		 * fd slots, and let main() run the next independent root stage. */
+		distinct_progress("final stage %u UID miss; isolating fds and retrying",
+				   stage_index);
+		if (full_isolate_fds_to_keeper() != 0)
+			distinct_quarantine("root miss fd keeper fork failed", false);
+		return false;
+	}
 	distinct_quarantine("UID miss after stale purge; allocator tainted",
 			    false);
 }
@@ -4552,8 +4561,7 @@ int main(void)
 
 		if (full_run_exploit_stage(&exploit_stages[stage_index],
 					   stage_index, false, false,
-					   FULL_LEAK_MAX_STAGES +
-					   FULL_FINAL_MAX_STAGES,
+					   FULL_LEAK_MAX_STAGES,
 					   &config, filter,
 					   final_old_cpu, final_morph_cpu,
 					   final_v_cpu, final_q_cpu,
